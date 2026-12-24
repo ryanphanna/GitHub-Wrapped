@@ -10,7 +10,7 @@ export interface RenderCardOptions {
   mode: 'monthly' | 'yearly'
   month: number
   year: number
-  avatarBuffer: Buffer | null
+  avatarDataUri: string | null
   fonts: { regular: Buffer; bold: Buffer; extrabold: Buffer }
 }
 
@@ -20,7 +20,7 @@ export async function renderCard({
   mode,
   month,
   year,
-  avatarBuffer,
+  avatarDataUri,
   fonts,
 }: RenderCardOptions): Promise<Buffer> {
   const { regular, bold, extrabold } = fonts
@@ -69,6 +69,7 @@ export async function renderCard({
           background: activeTheme.bg,
           display: 'flex',
           flexDirection: 'column',
+          boxSizing: 'border-box',
           padding: '90px 80px',
           fontFamily: 'Inter',
           position: 'relative',
@@ -98,11 +99,11 @@ export async function renderCard({
         React.createElement(
           'div',
           { style: { display: 'flex', alignItems: 'center', gap: 24 } },
-          avatarBuffer && React.createElement('img', {
-            src: `data:image/png;base64,${avatarBuffer.toString('base64')}`,
+          avatarDataUri && React.createElement('img', {
+            src: avatarDataUri,
             width: 140,
             height: 140,
-            style: { borderRadius: 70, border: `3px solid ${activeTheme.accent}`, opacity: 0.9 },
+            style: { boxSizing: 'border-box', borderRadius: 70, border: `3px solid ${activeTheme.accent}`, opacity: 0.9 },
           } as React.ImgHTMLAttributes<HTMLImageElement>),
           React.createElement(
             'div',
@@ -269,6 +270,7 @@ export async function renderCard({
         background: activeTheme.bg,
         display: 'flex',
         flexDirection: 'column',
+        boxSizing: 'border-box',
         padding: '90px 80px',
         fontFamily: 'Inter',
         position: 'relative',
@@ -330,12 +332,12 @@ export async function renderCard({
       React.createElement(
         'div',
         { style: { display: 'flex', alignItems: 'center', gap: 24 } },
-        avatarBuffer && React.createElement('img', {
-          src: `data:image/png;base64,${avatarBuffer.toString('base64')}`,
+        avatarDataUri && React.createElement('img', {
+          src: avatarDataUri,
           width: 140,
           height: 140,
           style: {
-            borderRadius: 70,
+            boxSizing: 'border-box', borderRadius: 70,
             border: `3px solid ${activeTheme.accent}`,
             opacity: 0.9,
           }

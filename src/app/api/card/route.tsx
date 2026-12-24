@@ -44,11 +44,13 @@ export async function GET(request: NextRequest) {
     ])
 
     // Fetch avatar image
-    let avatarBuffer: Buffer | null = null
+    let avatarDataUri: string | null = null
     try {
       const avatarRes = await fetch(stats.avatarUrl)
       if (avatarRes.ok) {
-        avatarBuffer = Buffer.from(await avatarRes.arrayBuffer())
+        const type = avatarRes.headers.get('content-type') ?? 'image/png'
+        const data = Buffer.from(await avatarRes.arrayBuffer()).toString('base64')
+        avatarDataUri = `data:${type};base64,${data}`
       }
     } catch (e) {
       console.error('Failed to fetch avatar:', e)
@@ -60,7 +62,7 @@ export async function GET(request: NextRequest) {
       mode: mode as 'monthly' | 'yearly',
       month,
       year,
-      avatarBuffer,
+      avatarDataUri,
       fonts: loadedFonts,
     })
 

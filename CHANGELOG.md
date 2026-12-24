@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Wrong totals**: Cards could show far too few commits or pull requests when GitHub refused some of the requests behind them. They now show the full count, or a clear message to try again.
+- **Busy months and years**: The heatmap, repo count and top repo now cover the whole period instead of only the latest 500 commits a month. Periods with more than 1,000 commits need a GitHub token.
+- **Yearly repo count**: A repo you worked on in several months is now counted once.
+
 ### Security
 - **Dependencies**: Updated Next.js, the card renderer and other flagged packages, closing two critical remote-code-execution flaws in Next.js.
 - **Dependencies**: Updated Next.js and image/compression libraries to patched versions, closing a critical remote-code-execution flaw in card image generation.

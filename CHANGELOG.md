@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Current-year cards**: Yearly cards can now be made for the current year, so you can share one in December instead of waiting for January.
+
 ### Fixed
 - **Wrong totals**: Cards could show far too few commits or pull requests when GitHub refused some of the requests behind them. They now show the full count, or a clear message to try again.
 - **Busy months and years**: The heatmap, repo count and top repo now cover the whole period instead of only the latest 500 commits a month. Periods with more than 1,000 commits need a GitHub token.

@@ -7,7 +7,6 @@ const now = new Date()
 const CURRENT_MONTH = now.getMonth() + 1
 const CURRENT_YEAR = now.getFullYear()
 const YEARS = [CURRENT_YEAR, CURRENT_YEAR - 1, CURRENT_YEAR - 2]
-const YEARLY_YEARS = YEARS.filter(y => y < CURRENT_YEAR)
 
 export default function Home() {
   const [username, setUsername] = useState('')
@@ -181,7 +180,8 @@ export default function Home() {
                       key={m}
                       onClick={() => {
                         setMode(m)
-                        if (m === 'yearly' && year === CURRENT_YEAR) setYear(YEARLY_YEARS[0] ?? CURRENT_YEAR - 1)
+                        // In January the new year is nearly empty, so start on the one just finished
+                        if (m === 'yearly' && year === CURRENT_YEAR && CURRENT_MONTH === 1) setYear(CURRENT_YEAR - 1)
                         if (m === 'monthly' && !YEARS.includes(year)) setYear(CURRENT_YEAR)
                       }}
                       className={`py-2 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all ${mode === m ? 'bg-[#2da44e] border-[#2da44e] text-white' : 'bg-[#f6f8fa] border-[#d0d7de] text-[#57606a] hover:border-[#8c959f]'}`}
@@ -215,7 +215,7 @@ export default function Home() {
                     onChange={(e) => setYear(Number(e.target.value))}
                     className="w-full bg-[#f6f8fa] border border-[#d0d7de] rounded-lg px-3 py-2 text-[#1F2328] font-medium focus:outline-none focus:border-[#2da44e] focus:ring-2 focus:ring-[#2da44e]/20 transition-all cursor-pointer text-sm"
                   >
-                    {(mode === 'yearly' ? YEARLY_YEARS : YEARS).map((y) => (
+                    {YEARS.map((y) => (
                       <option key={y} value={y}>{y}</option>
                     ))}
                   </select>

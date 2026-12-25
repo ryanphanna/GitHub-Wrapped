@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - **Activity grid**: Shades now scale to your own activity, so busy months and years show a pattern instead of one solid colour. In the dark themes, busier days are now brighter instead of dimmer.
+- **Yearly cards for busy people**: Need about 3 GitHub searches instead of 14, so they load faster and more people can make one at once. Best month is now picked by all activity, not just commits.
 - **Headline**: Says "Your year in code" when you're making a yearly card.
 
 ### Fixed

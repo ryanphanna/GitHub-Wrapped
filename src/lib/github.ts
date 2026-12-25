@@ -345,17 +345,14 @@ export async function fetchYearlyStats(
   const days = Array.from({ length: 12 }, (_, i) =>
     monthDays(i + 1, year).map(day => activity.daily.get(day) ?? 0)
   )
-  const monthlyCommits: number[] = []
-  for (const [i, month] of days.entries()) {
-    if (activity.dailyIsCommits) {
-      monthlyCommits.push(month.reduce((sum, count) => sum + count, 0))
-    } else {
-      const range = dateRange(i + 1, year)
-      const query = commitQuery(safeUsername, range.from, range.to)
-      monthlyCommits.push((await ghSearch('commits', query, token)).total_count)
-    }
+  const monthTotals = days.map(month => month.reduce((sum, count) => sum + count, 0))
+  let bestMonthCommits = Math.max(...monthTotals)
+  const bestMonth = monthTotals.indexOf(bestMonthCommits) + 1
+  if (!activity.dailyIsCommits) {
+    const range = dateRange(bestMonth, year)
+    const query = commitQuery(safeUsername, range.from, range.to)
+    bestMonthCommits = (await ghSearch('commits', query, token)).total_count
   }
-  const bestMonthCommits = Math.max(...monthlyCommits)
 
   const result: YearlyStats = {
     ...profile,
@@ -365,7 +362,7 @@ export async function fetchYearlyStats(
     reposContributed: activity.repos.size,
     ...(await fetchTopRepo(activity.repos, token)),
     dailyCommits: days.flat(),
-    bestMonth: monthlyCommits.indexOf(bestMonthCommits) + 1,
+    bestMonth,
     bestMonthCommits,
   }
 

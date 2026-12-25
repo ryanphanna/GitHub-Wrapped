@@ -145,7 +145,7 @@ export default function Home() {
               </svg>
               <span className="text-[#1a7f37] font-bold text-sm tracking-wide uppercase">GitHub Wrapped</span>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-[#111822] mb-1 tracking-tight drop-shadow-sm leading-tight">Your month in code</h1>
+            <h1 className="text-2xl lg:text-3xl font-extrabold text-[#111822] mb-1 tracking-tight drop-shadow-sm leading-tight">{mode === 'yearly' ? 'Your year in code' : 'Your month in code'}</h1>
             <p className="text-[#57606a] text-xs max-w-sm">Beautiful summaries of your contributions.</p>
           </div>
 

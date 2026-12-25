@@ -14,6 +14,19 @@ export interface RenderCardOptions {
   fonts: { regular: Buffer; bold: Buffer; extrabold: Buffer }
 }
 
+// Shades are relative to the person's own active days, so the pattern shows
+// whether they average 2 commits a day or 200.
+function heatScale(dailyCommits: number[]): (count: number) => number {
+  const active = dailyCommits.filter(count => count > 0).sort((a, b) => a - b)
+  const max = active[active.length - 1]
+  const quartiles = [0.25, 0.5, 0.75].map(q => active[Math.floor(q * (active.length - 1))])
+  return count => {
+    if (count === 0) return 0
+    if (count === max) return 4
+    return 1 + quartiles.filter(limit => count > limit).length
+  }
+}
+
 export async function renderCard({
   stats,
   theme,
@@ -25,6 +38,7 @@ export async function renderCard({
 }: RenderCardOptions): Promise<Buffer> {
   const { regular, bold, extrabold } = fonts
   const activeTheme = getTheme(theme)
+  const heatLevel = heatScale(stats.dailyCommits)
 
   const satoriOptions = {
     width: 1080,
@@ -158,7 +172,7 @@ export async function renderCard({
                 let bg = 'transparent'
                 if (cell.day !== null) {
                   const count = dailyCommits[cell.day] ?? 0
-                  const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 10 ? 3 : 4
+                  const level = heatLevel(count)
                   bg = activeTheme.heatmap[level]
                 }
                 return React.createElement('div', {
@@ -498,7 +512,7 @@ export async function renderCard({
                 let bg = 'transparent'
                 if (day !== -1) {
                   const count = dailyCommits[day - 1] || 0
-                  const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 10 ? 3 : 4
+                  const level = heatLevel(count)
                   bg = activeTheme.heatmap[level]
                 }
 

@@ -38,7 +38,7 @@ export const THEMES: Theme[] = [
     cardBg: '#161b22',
     text: '#e6edf3',
     subtext: '#7d8590',
-    heatmap: ['#2d333b', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
+    heatmap: ['#2d333b', '#216e39', '#30a14e', '#40c463', '#9be9a8'],
     divider: '#21262d',
   },
   {
@@ -50,7 +50,7 @@ export const THEMES: Theme[] = [
     cardBg: '#2d2600',
     text: '#fff9e6',
     subtext: '#b3a77d',
-    heatmap: ['#4f4300', '#f3d673', '#d4af37', '#b89122', '#aa8218'],
+    heatmap: ['#4f4300', '#aa8218', '#b89122', '#d4af37', '#f3d673'],
     divider: '#5a4d00',
   },
   {
@@ -62,7 +62,7 @@ export const THEMES: Theme[] = [
     cardBg: '#250025',
     text: '#ffe6ff',
     subtext: '#b37db3',
-    heatmap: ['#4d004d', '#ff99ff', '#ff00ff', '#cc00cc', '#990099'],
+    heatmap: ['#4d004d', '#990099', '#cc00cc', '#ff00ff', '#ff99ff'],
     divider: '#4d004d',
   },
 ]

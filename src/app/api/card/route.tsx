@@ -26,7 +26,10 @@ export async function GET(request: NextRequest) {
   const year = parseInt(searchParams.get('year') ?? '0')
   const theme = searchParams.get('theme') ?? 'daylight'
   const mode = searchParams.get('mode') ?? 'monthly'
-  const token = process.env.GITHUB_TOKEN
+  const userToken = request.headers.get('x-github-token')?.trim()
+  const token = userToken || process.env.GITHUB_TOKEN
+  // Someone's own token may see private activity, so those results are never shared
+  const options = { useCache: !userToken }
 
   if (!username || !isValidGitHubUsername(username) || !year) {
     return NextResponse.json({ error: 'Missing or invalid parameters' }, { status: 400 })
@@ -38,8 +41,8 @@ export async function GET(request: NextRequest) {
   try {
     const [stats, loadedFonts] = await Promise.all([
       mode === 'yearly'
-        ? fetchYearlyStats(username, year, token)
-        : fetchMonthlyStats(username, month, year, token),
+        ? fetchYearlyStats(username, year, token, options)
+        : fetchMonthlyStats(username, month, year, token, options),
       loadFonts(),
     ])
 

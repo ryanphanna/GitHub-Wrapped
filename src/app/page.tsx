@@ -295,7 +295,7 @@ export default function Home() {
                     className="w-full bg-[#f6f8fa] border border-[#d0d7de] rounded-lg px-3 py-2 text-[#1F2328] font-mono text-xs placeholder-[#8c959f] focus:outline-none focus:border-[#2da44e] focus:ring-2 focus:ring-[#2da44e]/20 transition-all"
                   />
                   <p className="mt-1.5 text-[10px] text-[#8c959f] leading-relaxed">
-                    Increases API rate limits. Token is sent directly to GitHub and never stored.
+                    Increases API rate limits. Token is only used to ask GitHub for your stats and is never stored.
                   </p>
                 </div>
               )}

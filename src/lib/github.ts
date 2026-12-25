@@ -74,6 +74,7 @@ async function ghFetch(url: URL, token?: string, init?: RequestInit): Promise<Re
 
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(url, { headers, cache: 'no-store', ...init })
+    if (res.status === 401) throw new Error('GitHub didn’t accept the token — it may be mistyped or expired')
     if (res.status !== 429 && res.status !== 403) return res
     const wait = Math.max(0, retryWait(res, 1000 * 2 ** attempt))
     if (attempt === 3 || wait > MAX_RETRY_WAIT) throw new Error(RATE_LIMIT_MESSAGE)
@@ -110,7 +111,7 @@ async function ghSearch<T>(
 
 interface CommitItem {
   commit: { committer: { date: string } }
-  repository: { full_name: string }
+  repository: { full_name: string; private: boolean }
 }
 
 interface Activity {
@@ -168,7 +169,8 @@ async function fetchActivity(
   })
   for (const item of items) {
     increment(daily, toLocalDate.format(new Date(item.commit.committer.date)))
-    increment(repos, item.repository.full_name)
+    // Cards get shared, so never name a private repo
+    if (!item.repository.private) increment(repos, item.repository.full_name)
   }
   return { commits, daily, repos, dailyIsCommits: true }
 }
@@ -282,12 +284,12 @@ export async function fetchMonthlyStats(
   month: number,
   year: number,
   token?: string,
-  timezone = 'UTC'
+  { timezone = 'UTC', useCache = true } = {}
 ): Promise<MonthlyStats> {
   const safeUsername = normalizeGitHubUsername(username)
   const cacheKey = `${safeUsername}-${year}-${month}`
   const cached = monthlyStatsCache.get(cacheKey)
-  if (cached && Date.now() - cached.cachedAt < MONTHLY_STATS_TTL) {
+  if (useCache && cached && Date.now() - cached.cachedAt < MONTHLY_STATS_TTL) {
     return cached.data
   }
 
@@ -312,19 +314,20 @@ export async function fetchMonthlyStats(
     dailyCommits: monthDays(month, year).map(day => activity.daily.get(day) ?? 0),
   }
 
-  monthlyStatsCache.set(cacheKey, { data: result, cachedAt: Date.now() })
+  if (useCache) monthlyStatsCache.set(cacheKey, { data: result, cachedAt: Date.now() })
   return result
 }
 
 export async function fetchYearlyStats(
   username: string,
   year: number,
-  token?: string
+  token?: string,
+  { useCache = true } = {}
 ): Promise<YearlyStats> {
   const safeUsername = normalizeGitHubUsername(username)
   const cacheKey = `${safeUsername}-${year}`
   const cached = yearlyStatsCache.get(cacheKey)
-  if (cached && Date.now() - cached.cachedAt < YEARLY_STATS_TTL) {
+  if (useCache && cached && Date.now() - cached.cachedAt < YEARLY_STATS_TTL) {
     return cached.data
   }
 
@@ -366,7 +369,7 @@ export async function fetchYearlyStats(
     bestMonthCommits,
   }
 
-  yearlyStatsCache.set(cacheKey, { data: result, cachedAt: Date.now() })
+  if (useCache) yearlyStatsCache.set(cacheKey, { data: result, cachedAt: Date.now() })
   return result
 }
 
